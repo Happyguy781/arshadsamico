@@ -1,0 +1,60 @@
+@import "tailwindcss" source("../");
+
+:root {
+  --ink: #23201a;
+  --cream: #f7f2e9;
+  --cream-dark: #efe7d6;
+  --gold: #a9812f;
+  --gold-light: #c9a35f;
+  --navy: #232a3b;
+  --line: #ded2b5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Fraunces', Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-body {
+  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+}
+
+.grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.admin-input {
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f7f2e9;
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: var(--gold-light);
+}
+
+::selection {
+  background: var(--gold-light);
+  color: var(--ink);
+}
+
+code {
+  font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
