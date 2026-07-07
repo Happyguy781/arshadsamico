@@ -43,13 +43,6 @@ export const createOrder = createServerFn({ method: 'POST' })
       })
       .returning()
 
-    for (const item of data.items) {
-      await db
-        .update(products)
-        .set({ stock: sql`${products.stock} - ${item.quantity}` })
-        .where(eq(products.id, item.productId))
-    }
-
     return order
   })
 
@@ -58,13 +51,46 @@ export const getOrders = createServerFn({ method: 'GET' }).handler(async () => {
   return db.select().from(orders).orderBy(sql`${orders.createdAt} DESC`)
 })
 
+function stockShouldBeDeducted(status: string) {
+  return status === 'paid' || status === 'delivered'
+}
+
 export const updateOrderStatus = createServerFn({ method: 'POST' })
   .inputValidator((data: { id: number; status: string }) => data)
   .handler(async ({ data }) => {
     await requireAdmin()
+
+    const [existing] = await db.select().from(orders).where(eq(orders.id, data.id))
+    if (!existing) throw new Error('Order not found')
+
+    const wasDeducted = existing.stockDeducted
+    const shouldBeDeducted = stockShouldBeDeducted(data.status)
+
+    if (shouldBeDeducted && !wasDeducted) {
+      for (const item of existing.items) {
+        const [product] = await db.select().from(products).where(eq(products.id, item.productId))
+        if (!product || product.stock < item.quantity) {
+          throw new Error(`Insufficient stock for ${item.name}`)
+        }
+      }
+      for (const item of existing.items) {
+        await db
+          .update(products)
+          .set({ stock: sql`${products.stock} - ${item.quantity}` })
+          .where(eq(products.id, item.productId))
+      }
+    } else if (!shouldBeDeducted && wasDeducted) {
+      for (const item of existing.items) {
+        await db
+          .update(products)
+          .set({ stock: sql`${products.stock} + ${item.quantity}` })
+          .where(eq(products.id, item.productId))
+      }
+    }
+
     const [order] = await db
       .update(orders)
-      .set({ status: data.status })
+      .set({ status: data.status, stockDeducted: shouldBeDeducted })
       .where(eq(orders.id, data.id))
       .returning()
     return order

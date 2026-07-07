@@ -22,6 +22,7 @@ export const orders = pgTable("orders", {
   items: jsonb().$type<Array<{ productId: number; name: string; price: number; quantity: number }>>().notNull(),
   total: numeric({ precision: 10, scale: 2 }).notNull(),
   status: text().notNull().default("pending"),
+  stockDeducted: boolean("stock_deducted").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
